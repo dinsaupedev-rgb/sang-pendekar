@@ -42,8 +42,7 @@ export class MultiplayerClient {
       this.wsUrl = envWs;
     } else {
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const host = window.location.hostname || 'localhost';
-      this.wsUrl = `${proto}//${host}:8080`;
+      this.wsUrl = `${proto}//${window.location.host}/ws`;
     }
   }
 
