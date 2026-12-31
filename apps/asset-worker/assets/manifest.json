@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-12-27T15:34:53.439Z",
+  "compression": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu"
+  ],
+  "fighters": {
+    "satria": {
+      "model": "models/satria.glb",
+      "portrait": "portraits/satria.webp",
+      "bytes": 563848,
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "animations": 24,
+      "skins": 1,
+      "textures": 9
+    },
+    "kirana": {
+      "model": "models/kirana.glb",
+      "portrait": "portraits/kirana.webp",
+      "bytes": 540028,
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "animations": 24,
+      "skins": 1,
+      "textures": 9
+    },
+    "ki_ageng": {
+      "model": "models/ki_ageng.glb",
+      "portrait": "portraits/ki_ageng.webp",
+      "bytes": 565896,
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "animations": 24,
+      "skins": 1,
+      "textures": 9
+    },
+    "bima": {
+      "model": "models/bima.glb",
+      "portrait": "portraits/bima.webp",
+      "bytes": 557924,
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "animations": 24,
+      "skins": 1,
+      "textures": 9
+    },
+    "nayla": {
+      "model": "models/nayla.glb",
+      "portrait": "portraits/nayla.webp",
+      "bytes": 564856,
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "animations": 24,
+      "skins": 1,
+      "textures": 9
+    }
+  },
+  "stages": {
+    "keraton_pendopo": {
+      "model": "models/stage_pendopo.glb",
+      "bytes": 394644,
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "animations": 0,
+      "skins": 0,
+      "textures": 6
+    },
+    "candi_senja": {
+      "model": "models/stage_candi.glb",
+      "bytes": 401220,
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "animations": 0,
+      "skins": 0,
+      "textures": 4
+    },
+    "gelanggang_bambu": {
+      "model": "models/stage_bambu.glb",
+      "bytes": 398372,
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization",
+        "KHR_texture_basisu"
+      ],
+      "animations": 0,
+      "skins": 0,
+      "textures": 8
+    }
+  },
+  "textures": {
+    "arena_stone_albedo": {
+      "path": "textures/arena_stone_albedo.ktx2",
+      "bytes": 53214
+    },
+    "arena_stone_normal": {
+      "path": "textures/arena_stone_normal.ktx2",
+      "bytes": 62759
+    }
+  }
+}

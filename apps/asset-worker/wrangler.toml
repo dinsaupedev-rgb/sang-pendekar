@@ -1,0 +1,10 @@
+name = "sang-pendekar-assets"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "SILAT_ASSETS"
+bucket_name = "sang-pendekar-assets"
+
+[vars]
+ALLOWED_ORIGIN = "*"

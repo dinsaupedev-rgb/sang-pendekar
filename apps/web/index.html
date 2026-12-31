@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SANG PENDEKAR — Nusantara 3D Pencak Silat Fighter</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0b0d'/%3E%3Cpath d='M32 6L54 32L32 58L10 32Z' fill='none' stroke='%23cfa049' stroke-width='4'/%3E%3Cpath d='M32 16L36 32L32 48L28 32Z' fill='%23b52b27'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="Tekken-inspired 3D Pencak Silat fighting game powered by Three.js WebGPURenderer, TSL shaders, 120Hz Rapier WASM physics, Meshopt GLB + KTX2 assets, and WebSocket multiplayer."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Full-viewport Three.js WebGPURenderer Canvas -->
+    <canvas id="game-canvas" aria-label="Sang Pendekar 3D Pencak Silat Arena"></canvas>
+
+    <!-- Plain HTML/CSS UI Root animated via GSAP (Zero React) -->
+    <div id="ui-root">
+      <!-- 1. INITIALIZATION / ASSET LOADER -->
+      <section id="screen-loading" class="overlay-screen active" aria-live="polite">
+        <div class="loading-box">
+          <p class="eyebrow">NUSANTARA MARTIAL ARENA</p>
+          <h1 class="brand-title">SANG PENDEKAR</h1>
+          <div class="loading-bar-track">
+            <div id="loading-bar-fill" class="loading-bar-fill"></div>
+          </div>
+          <p id="loading-status" class="loading-status">Initializing WebGPURenderer &amp; Rapier 120Hz WASM...</p>
+        </div>
+      </section>
+
+      <!-- 2. TITLE SCREEN -->
+      <section id="screen-title" class="overlay-screen" hidden>
+        <div class="title-layout">
+          <div class="title-header">
+            <p class="eyebrow">PENCAK SILAT 3D FIGHTING ENGINE</p>
+            <h1 class="brand-title brand-title-xl">SANG PENDEKAR</h1>
+            <p class="title-tagline">
+              Four-limb Tekken combat meets Nusantara silat — Keris, Karambit, and Golok pusaka forged in steel.
+            </p>
+          </div>
+
+          <nav class="title-menu" aria-label="Game Modes">
+            <button id="btn-mode-ai" class="menu-btn menu-btn-primary" type="button">
+              <span class="menu-btn-label">VS AI · ARCADE DUEL</span>
+              <span class="menu-btn-sub">Best of 3 against adaptive Silat AI</span>
+            </button>
+            <button id="btn-mode-local" class="menu-btn" type="button">
+              <span class="menu-btn-label">LOCAL 2-PLAYER</span>
+              <span class="menu-btn-sub">Shared keyboard or dual controllers</span>
+            </button>
+            <button id="btn-mode-online" class="menu-btn" type="button">
+              <span class="menu-btn-label">ONLINE 1V1 · WEBSOCKETS</span>
+              <span class="menu-btn-sub">Quick match or private room code</span>
+            </button>
+            <button id="btn-mode-practice" class="menu-btn" type="button">
+              <span class="menu-btn-label">PRACTICE DOJO</span>
+              <span class="menu-btn-sub">Frame data, 3D hitboxes &amp; combo training</span>
+            </button>
+          </nav>
+
+          <footer class="tech-telemetry">
+            <span id="tech-backend">WebGPURenderer · TSL</span>
+            <span class="sep">·</span>
+            <span>Rapier WASM 120Hz</span>
+            <span class="sep">·</span>
+            <span>Meshopt GLB + KTX2</span>
+            <span class="sep">·</span>
+            <button id="btn-title-mute" class="inline-util-btn" type="button">SFX: ON</button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- 3. CHARACTER & STAGE SELECT -->
+      <section id="screen-select" class="overlay-screen" hidden>
+        <div class="select-shell">
+          <header class="select-topbar">
+            <button id="btn-select-back" class="ghost-btn" type="button">← MENU</button>
+            <div class="select-heading">
+              <span id="select-mode-label" class="eyebrow">VS AI · ARCADE DUEL</span>
+              <h2>CHOOSE YOUR PENDEKAR</h2>
+            </div>
+            <div id="select-difficulty-wrap" class="difficulty-group">
+              <label for="select-difficulty">AI TIER</label>
+              <select id="select-difficulty" class="brass-select">
+                <option value="murid">MURID (Easy)</option>
+                <option value="pendekar" selected>PENDEKAR (Normal)</option>
+                <option value="mahaguru">MAHAGURU (Hard)</option>
+              </select>
+            </div>
+          </header>
+
+          <!-- Left fighter dossier (center stays clear for live 3D model turntable!) -->
+          <div class="select-main">
+            <aside class="fighter-dossier">
+              <div class="slot-tabs">
+                <button id="tab-pick-p1" class="slot-tab active" type="button">PLAYER 1</button>
+                <button id="tab-pick-p2" class="slot-tab" type="button">PLAYER 2 / CPU</button>
+              </div>
+
+              <div class="dossier-head">
+                <span id="dossier-style" class="eyebrow">SETIA HATI KERATON</span>
+                <h3 id="dossier-name">SATRIA</h3>
+                <p id="dossier-meta" class="dossier-meta">Balanced All-Rounder · 178 cm · Yogyakarta, Java</p>
+              </div>
+
+              <p id="dossier-bio" class="dossier-bio"></p>
+
+              <div class="dossier-stats">
+                <div class="stat-row"><span>POWER</span><div class="stat-track"><i id="stat-power"></i></div></div>
+                <div class="stat-row"><span>SPEED</span><div class="stat-track"><i id="stat-speed"></i></div></div>
+                <div class="stat-row"><span>RANGE</span><div class="stat-track"><i id="stat-range"></i></div></div>
+                <div class="stat-row"><span>TECHNIQUE</span><div class="stat-track"><i id="stat-tech"></i></div></div>
+              </div>
+
+              <div class="dossier-weapon">
+                <div class="weapon-label">PUSAKA WEAPON &amp; JURUS PAMUNGKAS</div>
+                <div id="dossier-weapon-name" class="weapon-name">Keris Pusaka — TUSUKAN KERIS NAGA</div>
+                <p id="dossier-jurus-desc" class="weapon-desc"></p>
+              </div>
+            </aside>
+
+            <!-- Right stage & matchup summary -->
+            <aside class="stage-panel">
+              <div class="matchup-readout">
+                <div class="matchup-slot">
+                  <span class="slot-tag p1">P1</span>
+                  <strong id="summary-p1">SATRIA</strong>
+                </div>
+                <span class="vs-mark">VS</span>
+                <div class="matchup-slot">
+                  <span class="slot-tag p2">P2</span>
+                  <strong id="summary-p2">KIRANA</strong>
+                </div>
+              </div>
+
+              <div class="stage-picker">
+                <span class="eyebrow">SELECT ARENA</span>
+                <div id="stage-list" class="stage-list"></div>
+              </div>
+
+              <button id="btn-start-match" class="action-btn-gold" type="button">
+                ENTER ARENA · MULAI
+              </button>
+            </aside>
+          </div>
+
+          <!-- Bottom roster portrait strip -->
+          <div id="roster-strip" class="roster-strip" role="listbox" aria-label="Pencak Silat Fighters"></div>
+        </div>
+      </section>
+
+      <!-- 4. ONLINE WEBSOCKET LOBBY -->
+      <section id="screen-lobby" class="overlay-screen" hidden>
+        <div class="lobby-card">
+          <header class="lobby-header">
+            <div>
+              <span class="eyebrow">LIVE WEBSOCKET ARENA</span>
+              <h2>ONLINE 1V1 LOBBY</h2>
+            </div>
+            <div class="lobby-status-box">
+              <span id="ws-status-dot" class="status-dot"></span>
+              <span id="ws-status-text">Disconnected</span>
+              <span id="ws-ping-badge" class="ping-badge">-- ms</span>
+            </div>
+          </header>
+
+          <div class="lobby-grid">
+            <div class="lobby-col">
+              <h3>YOUR LOADOUT</h3>
+              <label class="field-label" for="lobby-fighter-select">FIGHTER</label>
+              <select id="lobby-fighter-select" class="brass-select full-width"></select>
+
+              <label class="field-label" for="lobby-stage-select">ARENA STAGE (HOST)</label>
+              <select id="lobby-stage-select" class="brass-select full-width"></select>
+
+              <div class="lobby-actions">
+                <button id="btn-quick-match" class="action-btn-gold" type="button">QUICK MATCH</button>
+                <button id="btn-create-room" class="ghost-btn" type="button">CREATE PRIVATE ROOM</button>
+              </div>
+
+              <div class="join-row">
+                <input
+                  id="input-room-code"
+                  class="room-input"
+                  type="text"
+                  maxlength="6"
+                  placeholder="ROOM CODE (e.g. K7M2)"
+                  autocomplete="off"
+                />
+                <button id="btn-join-room" class="ghost-btn" type="button">JOIN</button>
+              </div>
+            </div>
+
+            <div class="lobby-col lobby-room-panel">
+              <h3>ROOM STATUS</h3>
+              <div id="lobby-room-code-wrap" class="room-code-display" hidden>
+                <span>ROOM CODE</span>
+                <strong id="lobby-room-code">----</strong>
+              </div>
+              <p id="lobby-message" class="lobby-message">
+                Choose Quick Match or create a Private Room to duel over WebSockets.
+              </p>
+
+              <div id="lobby-slots" class="lobby-slots" hidden>
+                <div class="lobby-slot-row">
+                  <span>PLAYER 1</span>
+                  <strong id="lobby-p1-name">Waiting...</strong>
+                  <em id="lobby-p1-ready">NOT READY</em>
+                </div>
+                <div class="lobby-slot-row">
+                  <span>PLAYER 2</span>
+                  <strong id="lobby-p2-name">Waiting...</strong>
+                  <em id="lobby-p2-ready">NOT READY</em>
+                </div>
+              </div>
+
+              <div class="lobby-bottom-btns">
+                <button id="btn-lobby-ready" class="action-btn-gold" type="button" hidden>READY UP</button>
+                <button id="btn-lobby-back" class="ghost-btn" type="button">← BACK TO MENU</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. IN-GAME FIGHTING HUD -->
+      <section id="hud-combat" class="hud-layer" hidden>
+        <!-- Top Bar: P1 Health | Timer | P2 Health -->
+        <div class="hud-top">
+          <!-- Player 1 -->
+          <div class="fighter-hud fighter-hud-p1">
+            <div class="portrait-frame">
+              <img id="hud-p1-portrait" alt="Player 1" />
+            </div>
+            <div class="bars-col">
+              <div class="fighter-name-row">
+                <strong id="hud-p1-name">SATRIA</strong>
+                <span id="hud-p1-style" class="hud-style">Setia Hati Keraton</span>
+                <div id="hud-p1-rounds" class="round-orbs">
+                  <span class="round-orb"></span>
+                  <span class="round-orb"></span>
+                </div>
+              </div>
+              <div class="health-bar-frame">
+                <div id="hud-p1-hp-trail" class="hp-trail"></div>
+                <div id="hud-p1-hp-fill" class="hp-fill hp-fill-p1"></div>
+              </div>
+              <div class="rage-row">
+                <div class="rage-track">
+                  <div id="hud-p1-rage-fill" class="rage-fill"></div>
+                </div>
+                <span id="hud-p1-rage-label" class="rage-label">TENAGA</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Timer & Round Counter -->
+          <div class="hud-center">
+            <div id="hud-round-badge" class="round-badge">RONDE 1</div>
+            <div id="hud-timer" class="timer-num">99</div>
+            <div id="hud-perf-badge" class="perf-badge">120Hz · 60fps</div>
+          </div>
+
+          <!-- Player 2 -->
+          <div class="fighter-hud fighter-hud-p2">
+            <div class="bars-col">
+              <div class="fighter-name-row">
+                <div id="hud-p2-rounds" class="round-orbs">
+                  <span class="round-orb"></span>
+                  <span class="round-orb"></span>
+                </div>
+                <span id="hud-p2-style" class="hud-style">Silat Garuda Merah</span>
+                <strong id="hud-p2-name">KIRANA</strong>
+              </div>
+              <div class="health-bar-frame">
+                <div id="hud-p2-hp-trail" class="hp-trail"></div>
+                <div id="hud-p2-hp-fill" class="hp-fill hp-fill-p2"></div>
+              </div>
+              <div class="rage-row">
+                <span id="hud-p2-rage-label" class="rage-label">TENAGA</span>
+                <div class="rage-track">
+                  <div id="hud-p2-rage-fill" class="rage-fill"></div>
+                </div>
+              </div>
+            </div>
+            <div class="portrait-frame">
+              <img id="hud-p2-portrait" alt="Player 2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Combo Counters & Hit Callouts -->
+        <div id="combo-p1" class="combo-box combo-p1" hidden>
+          <span id="combo-p1-hits" class="combo-hits">3 HITS</span>
+          <span id="combo-p1-dmg" class="combo-dmg">48 DMG</span>
+          <span id="combo-p1-tag" class="combo-tag"></span>
+        </div>
+
+        <div id="combo-p2" class="combo-box combo-p2" hidden>
+          <span id="combo-p2-hits" class="combo-hits">3 HITS</span>
+          <span id="combo-p2-dmg" class="combo-dmg">48 DMG</span>
+          <span id="combo-p2-tag" class="combo-tag"></span>
+        </div>
+
+        <!-- Center Cinematic Callout (RONDE / MULAI / JURUS PAMUNGKAS / K.O.) -->
+        <div id="callout-banner" class="callout-banner" hidden>
+          <div id="callout-title" class="callout-title">RONDE 1</div>
+          <div id="callout-sub" class="callout-sub">SIAP PASANG</div>
+        </div>
+
+        <!-- Practice Mode Frame Data & Controls Panel -->
+        <aside id="practice-panel" class="practice-panel" hidden>
+          <div class="practice-header">PRACTICE DOJO · FRAME DATA</div>
+          <div class="practice-grid">
+            <div><span>MOVE</span><strong id="pf-move">—</strong></div>
+            <div><span>NOTATION</span><strong id="pf-notation">—</strong></div>
+            <div><span>LEVEL</span><strong id="pf-level">—</strong></div>
+            <div><span>STARTUP</span><strong id="pf-startup">—</strong></div>
+            <div><span>ADVANTAGE</span><strong id="pf-adv">—</strong></div>
+            <div><span>DAMAGE</span><strong id="pf-dmg">—</strong></div>
+          </div>
+          <div class="practice-controls">
+            <select id="practice-dummy-mode" class="brass-select mini-select">
+              <option value="stand">Dummy: Stand</option>
+              <option value="guard">Dummy: Auto Guard</option>
+              <option value="crouch">Dummy: Crouch</option>
+              <option value="cpu">Dummy: Active AI</option>
+            </select>
+            <button id="btn-practice-hitbox" class="mini-btn" type="button">Hitboxes: OFF</button>
+            <button id="btn-practice-rage" class="mini-btn" type="button">Max Rage</button>
+          </div>
+        </aside>
+
+        <!-- Bottom Subtle Control Bar + Utility Buttons -->
+        <div class="hud-bottom">
+          <div class="controls-strip">
+            <span><b>A/D</b> Move</span>
+            <span><b>S</b> Crouch</span>
+            <span><b>W/Q/E</b> 3D Sidestep</span>
+            <span><b>U/I</b> LP/RP</span>
+            <span><b>J/K</b> LK/RK</span>
+            <span><b>H</b> Guard</span>
+            <span><b>O</b> Throw</span>
+            <span><b>L/Space</b> Jurus Pamungkas</span>
+          </div>
+          <div class="hud-util-btns">
+            <button id="btn-hud-movelist" class="mini-btn" type="button">MOVES [Tab]</button>
+            <button id="btn-hud-mute" class="mini-btn" type="button">SFX</button>
+            <button id="btn-hud-pause" class="mini-btn" type="button">PAUSE [Esc]</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. MOVE LIST MODAL -->
+      <section id="modal-movelist" class="modal-backdrop" hidden>
+        <div class="modal-card movelist-card">
+          <header class="modal-head">
+            <div>
+              <span class="eyebrow">TEKKEN 4-LIMB COMMAND LIST</span>
+              <h2 id="movelist-fighter-title">SATRIA — MOVE LIST</h2>
+            </div>
+            <button id="btn-movelist-close" class="ghost-btn" type="button">CLOSE [Tab]</button>
+          </header>
+          <div class="movelist-legend">
+            <span><b>1 (U)</b> Left Punch</span>
+            <span><b>2 (I)</b> Right Punch</span>
+            <span><b>3 (J)</b> Left Kick</span>
+            <span><b>4 (K)</b> Right Kick</span>
+            <span><b>d/f</b> Down+Forward</span>
+          </div>
+          <div id="movelist-body" class="movelist-table"></div>
+        </div>
+      </section>
+
+      <!-- 7. PAUSE / VICTORY MODAL -->
+      <section id="modal-pause" class="modal-backdrop" hidden>
+        <div class="modal-card compact-card">
+          <span class="eyebrow">MATCH PAUSED</span>
+          <h2>SANG PENDEKAR</h2>
+          <div class="modal-stack">
+            <button id="btn-pause-resume" class="action-btn-gold" type="button">RESUME DUEL</button>
+            <button id="btn-pause-movelist" class="ghost-btn" type="button">COMMAND LIST</button>
+            <button id="btn-pause-select" class="ghost-btn" type="button">CHARACTER SELECT</button>
+            <button id="btn-pause-menu" class="ghost-btn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="modal-victory" class="modal-backdrop modal-victory" hidden>
+        <div class="victory-placard">
+          <span class="eyebrow">PENDEKAR VICTORIOUS</span>
+          <h2 id="victory-winner-name">SATRIA WINS</h2>
+          <p id="victory-score" class="victory-score">2 — 0</p>
+          <div class="victory-actions">
+            <button id="btn-victory-rematch" class="action-btn-gold" type="button">REMATCH</button>
+            <button id="btn-victory-select" class="ghost-btn" type="button">CHARACTER SELECT</button>
+            <button id="btn-victory-menu" class="ghost-btn" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
